@@ -1,0 +1,5 @@
+numpy
+pandas
+scikit-learn
+pyyaml
+openai>=1.40

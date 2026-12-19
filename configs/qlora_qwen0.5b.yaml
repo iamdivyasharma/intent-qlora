@@ -1,0 +1,14 @@
+# Smaller, faster variant: shows how accuracy and latency scale with model size.
+base_model: Qwen/Qwen2.5-0.5B-Instruct
+output_dir: outputs/qlora-qwen0.5b
+load_in_4bit: true
+r: 16
+alpha: 32
+dropout: 0.05
+learning_rate: 3.0e-4
+epochs: 2
+batch_size: 16
+grad_accum: 1
+warmup_ratio: 0.03
+max_len: 96
+seed: 0

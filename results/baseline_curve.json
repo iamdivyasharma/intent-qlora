@@ -1,0 +1,37 @@
+[
+  {
+    "per_class": "5",
+    "train_msgs": 385,
+    "accuracy": 0.645995670995671,
+    "macro_f1": 0.6438768276271293,
+    "seeds": 3
+  },
+  {
+    "per_class": "10",
+    "train_msgs": 770,
+    "accuracy": 0.7451298701298702,
+    "macro_f1": 0.7438056999638801,
+    "seeds": 3
+  },
+  {
+    "per_class": "25",
+    "train_msgs": 1925,
+    "accuracy": 0.841125541125541,
+    "macro_f1": 0.8411652800325964,
+    "seeds": 3
+  },
+  {
+    "per_class": "50",
+    "train_msgs": 3826,
+    "accuracy": 0.8838744588744589,
+    "macro_f1": 0.8839057981650112,
+    "seeds": 3
+  },
+  {
+    "per_class": "all",
+    "train_msgs": 10003,
+    "accuracy": 0.9133116883116883,
+    "macro_f1": 0.9135185070948662,
+    "seeds": 1
+  }
+]

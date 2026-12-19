@@ -1,0 +1,109 @@
+{
+  "name": "baseline:tfidf-logreg",
+  "n": 3080,
+  "accuracy": 0.9133116883116883,
+  "macro_f1": 0.9135185070948662,
+  "invalid_rate": 0.0,
+  "latency": {
+    "ms_mean": 0.0670176415584398,
+    "ms_p50": 0.0670176415584398,
+    "ms_p95": 0.0670176415584398
+  },
+  "top_confusions": [
+    {
+      "true": "virtual_card_not_working",
+      "pred": "get_disposable_virtual_card",
+      "count": 5
+    },
+    {
+      "true": "verify_my_identity",
+      "pred": "why_verify_identity",
+      "count": 5
+    },
+    {
+      "true": "pending_top_up",
+      "pred": "top_up_failed",
+      "count": 4
+    },
+    {
+      "true": "why_verify_identity",
+      "pred": "unable_to_verify_identity",
+      "count": 4
+    },
+    {
+      "true": "unable_to_verify_identity",
+      "pred": "why_verify_identity",
+      "count": 4
+    },
+    {
+      "true": "top_up_failed",
+      "pred": "top_up_reverted",
+      "count": 4
+    },
+    {
+      "true": "card_arrival",
+      "pred": "card_delivery_estimate",
+      "count": 3
+    },
+    {
+      "true": "fiat_currency_support",
+      "pred": "supported_cards_and_currencies",
+      "count": 3
+    },
+    {
+      "true": "fiat_currency_support",
+      "pred": "exchange_via_app",
+      "count": 3
+    },
+    {
+      "true": "pin_blocked",
+      "pred": "card_not_working",
+      "count": 3
+    }
+  ],
+  "worst_classes": [
+    {
+      "label": "balance_not_updated_after_bank_transfer",
+      "f1": 0.7441860465116279
+    },
+    {
+      "label": "top_up_failed",
+      "f1": 0.8
+    },
+    {
+      "label": "pending_transfer",
+      "f1": 0.8148148148148148
+    },
+    {
+      "label": "card_not_working",
+      "f1": 0.8172043010752689
+    },
+    {
+      "label": "why_verify_identity",
+      "f1": 0.8192771084337349
+    },
+    {
+      "label": "virtual_card_not_working",
+      "f1": 0.8235294117647058
+    },
+    {
+      "label": "failed_transfer",
+      "f1": 0.8372093023255814
+    },
+    {
+      "label": "get_disposable_virtual_card",
+      "f1": 0.8433734939759037
+    },
+    {
+      "label": "wrong_exchange_rate_for_cash_withdrawal",
+      "f1": 0.8461538461538461
+    },
+    {
+      "label": "unable_to_verify_identity",
+      "f1": 0.85
+    }
+  ],
+  "approach": "baseline",
+  "training": "10,003 msgs, 28s CPU",
+  "prompt_tokens_mean": "-"
+}
