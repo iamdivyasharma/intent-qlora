@@ -5,9 +5,9 @@
   "macro_f1": 0.9135185070948662,
   "invalid_rate": 0.0,
   "latency": {
-    "ms_mean": 0.0670176415584398,
-    "ms_p50": 0.0670176415584398,
-    "ms_p95": 0.0670176415584398
+    "ms_mean": 0.10285694025976058,
+    "ms_p50": 0.10285694025976061,
+    "ms_p95": 0.10285694025976061
   },
   "top_confusions": [
     {
@@ -104,6 +104,6 @@
     }
   ],
   "approach": "baseline",
-  "training": "10,003 msgs, 28s CPU",
+  "training": "10,003 msgs, 39s CPU",
   "prompt_tokens_mean": "-"
 }

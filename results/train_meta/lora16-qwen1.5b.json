@@ -1,0 +1,40 @@
+{
+  "config": {
+    "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
+    "output_dir": "outputs/lora16-qwen1.5b",
+    "load_in_4bit": false,
+    "r": 16,
+    "alpha": 32,
+    "dropout": 0.05,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "learning_rate": 0.0002,
+    "epochs": 1,
+    "batch_size": 16,
+    "grad_accum": 1,
+    "warmup_ratio": 0.03,
+    "max_len": 96,
+    "gradient_checkpointing": false,
+    "save_each_epoch": true,
+    "k_per_class": null,
+    "seed": 0
+  },
+  "train_examples": 9772,
+  "trainable_params": 18464768,
+  "total_params": 1562179072,
+  "trainable_pct": 1.182,
+  "train_minutes": 41.22,
+  "train_loss": 0.24521839725990732,
+  "eval_loss": [
+    0.06512334942817688
+  ],
+  "peak_gpu_mem_gb": 12.08,
+  "gpu": "Tesla T4"
+}

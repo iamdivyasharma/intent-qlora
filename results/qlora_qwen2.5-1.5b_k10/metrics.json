@@ -1,0 +1,129 @@
+{
+  "name": "qlora:qwen2.5-1.5b:k10",
+  "n": 3080,
+  "accuracy": 0.8087662337662338,
+  "macro_f1": 0.8212002888295332,
+  "invalid_rate": 0.033766233766233764,
+  "latency": {
+    "ms_mean": 112.72193900779314,
+    "ms_p50": 111.37889799999812,
+    "ms_p95": 150.32770687500374
+  },
+  "top_confusions": [
+    {
+      "true": "card_delivery_estimate",
+      "pred": "card_arrival",
+      "count": 12
+    },
+    {
+      "true": "fiat_currency_support",
+      "pred": "exchange_via_app",
+      "count": 10
+    },
+    {
+      "true": "pending_top_up",
+      "pred": "top_up_failed",
+      "count": 9
+    },
+    {
+      "true": "pin_blocked",
+      "pred": null,
+      "count": 8
+    },
+    {
+      "true": "transfer_not_received_by_recipient",
+      "pred": "balance_not_updated_after_bank_transfer",
+      "count": 8
+    },
+    {
+      "true": "supported_cards_and_currencies",
+      "pred": "fiat_currency_support",
+      "count": 8
+    },
+    {
+      "true": "card_payment_fee_charged",
+      "pred": "extra_charge_on_statement",
+      "count": 7
+    },
+    {
+      "true": "card_payment_not_recognised",
+      "pred": "compromised_card",
+      "count": 7
+    },
+    {
+      "true": "atm_support",
+      "pred": null,
+      "count": 7
+    },
+    {
+      "true": "beneficiary_not_allowed",
+      "pred": null,
+      "count": 7
+    }
+  ],
+  "worst_classes": [
+    {
+      "label": "transfer_not_received_by_recipient",
+      "f1": 0.5
+    },
+    {
+      "label": "card_delivery_estimate",
+      "f1": 0.5797101449275363
+    },
+    {
+      "label": "topping_up_by_card",
+      "f1": 0.59375
+    },
+    {
+      "label": "supported_cards_and_currencies",
+      "f1": 0.5970149253731343
+    },
+    {
+      "label": "card_payment_not_recognised",
+      "f1": 0.6027397260273972
+    },
+    {
+      "label": "top_up_failed",
+      "f1": 0.6506024096385542
+    },
+    {
+      "label": "fiat_currency_support",
+      "f1": 0.6578947368421053
+    },
+    {
+      "label": "balance_not_updated_after_bank_transfer",
+      "f1": 0.6593406593406593
+    },
+    {
+      "label": "reverted_card_payment?",
+      "f1": 0.6593406593406593
+    },
+    {
+      "label": "pending_transfer",
+      "f1": 0.6666666666666666
+    }
+  ],
+  "approach": "finetuned",
+  "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "training": "770 msgs, 7.56 min on Tesla T4",
+  "prompt_tokens_mean": 44,
+  "fuzzy_matched": 46,
+  "batch_size": 32,
+  "train_meta": {
+    "train_examples": 770,
+    "trainable_params": 18464768,
+    "total_params": 907081216,
+    "trainable_pct": 2.036,
+    "train_minutes": 7.56,
+    "train_loss": 0.018140749435643762,
+    "eval_loss": [
+      0.35343363881111145,
+      0.22923167049884796,
+      0.1800120323896408,
+      0.19974659383296967,
+      0.19410260021686554
+    ],
+    "peak_gpu_mem_gb": 13.67,
+    "gpu": "Tesla T4"
+  }
+}
