@@ -6,7 +6,7 @@ r: 16
 alpha: 32
 dropout: 0.05
 learning_rate: 3.0e-4
-epochs: 2
+epochs: 1  # loss settles within one epoch
 batch_size: 16
 grad_accum: 1
 warmup_ratio: 0.03

@@ -7,6 +7,12 @@ python scripts/train_qlora.py --config configs/qlora_qwen1.5b.yaml --no-4bit --o
 
 from __future__ import annotations
 
+import os
+
+# Kaggle "T4 x2" sessions expose two GPUs; Trainer would wrap the 4-bit model in
+# DataParallel, which copies it every step and is several times slower. Use one.
+os.environ.setdefault("CUDA_VISIBLE_DEVICES", "0")
+
 import argparse
 import json
 

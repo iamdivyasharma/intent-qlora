@@ -34,6 +34,8 @@ class QLoRAConfig:
     grad_accum: int = 1
     warmup_ratio: float = 0.03
     max_len: int = 96
+    gradient_checkpointing: bool = False  # short messages fit in T4 memory without it; ~30% faster off
+    save_each_epoch: bool = True  # a stopped session keeps the last finished epoch
     k_per_class: int | None = None  # None = full training set; e.g. 10 for the data-efficiency curve
     seed: int = 0
 
@@ -126,8 +128,8 @@ def train(cfg: QLoRAConfig, train_df, val_df) -> dict:
 
     model, tok = load_base(cfg.base_model, cfg.load_in_4bit)
     if cfg.load_in_4bit:
-        model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=True)
-    else:
+        model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=cfg.gradient_checkpointing)
+    elif cfg.gradient_checkpointing:
         model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
         model.enable_input_require_grads()
     lora = LoraConfig(
@@ -159,11 +161,12 @@ def train(cfg: QLoRAConfig, train_df, val_df) -> dict:
         weight_decay=0.0,
         logging_steps=20,
         eval_strategy="epoch",
-        save_strategy="no",
+        save_strategy="epoch" if cfg.save_each_epoch else "no",
+        save_total_limit=1,
         bf16=bf16,
         fp16=torch.cuda.is_available() and not bf16,
-        gradient_checkpointing=True,
-        gradient_checkpointing_kwargs={"use_reentrant": False},
+        gradient_checkpointing=cfg.gradient_checkpointing,
+        gradient_checkpointing_kwargs={"use_reentrant": False} if cfg.gradient_checkpointing else None,
         report_to=[],
         seed=cfg.seed,
         remove_unused_columns=False,
@@ -171,8 +174,10 @@ def train(cfg: QLoRAConfig, train_df, val_df) -> dict:
     trainer = Trainer(
         model=model, args=args, train_dataset=train_ds, eval_dataset=val_ds, data_collator=PadCollator(tok.pad_token_id)
     )
+    ckpt_dir = out / "checkpoints"
+    resume = ckpt_dir.exists() and any(ckpt_dir.glob("checkpoint-*"))
     start = time.perf_counter()
-    result = trainer.train()
+    result = trainer.train(resume_from_checkpoint=True if resume else None)
     minutes = (time.perf_counter() - start) / 60
     model.save_pretrained(out / "adapter")
     tok.save_pretrained(out / "adapter")

@@ -1,4 +1,4 @@
-# QLoRA on a Kaggle T4 (16 GB). ~2 epochs over ~9.8k short messages.
+# QLoRA on a Kaggle T4 (16 GB). ~1 epoch over ~9.8k short messages.
 base_model: Qwen/Qwen2.5-1.5B-Instruct
 output_dir: outputs/qlora-qwen1.5b
 load_in_4bit: true
@@ -6,7 +6,7 @@ r: 16
 alpha: 32
 dropout: 0.05
 learning_rate: 2.0e-4
-epochs: 2
+epochs: 1  # loss settles within one epoch
 batch_size: 16
 grad_accum: 1
 warmup_ratio: 0.03
