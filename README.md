@@ -9,25 +9,50 @@ Three approaches, scored on the same test messages:
 | | Approach | Training | Prompt |
 | --- | --- | --- | --- |
 | 1 | **Classic baseline**: TF-IDF (word + char n-grams) + logistic regression | 30 s on CPU | — |
-| 2 | **Prompted LLM**, no training: all 77 intents in the prompt + 10 retrieved similar examples, answer constrained to the label set with a JSON schema | none | ~1,000 tokens |
-| 3 | **QLoRA fine-tune** of Qwen2.5-1.5B / 0.5B (4-bit NF4 base, LoRA r=16 on all linear layers, loss on the answer only) | Kaggle T4 | ~40 tokens |
+| 2 | **LoRA / QLoRA fine-tune** of Qwen2.5-1.5B and 0.5B (16-bit or 4-bit NF4 base, r = 16 on all linear layers, loss on the answer only) | Kaggle T4 | ~44 tokens |
+| 3 | **Prompted LLM**, no training: all 77 intents in the prompt + 10 retrieved similar examples, answer constrained to the label set (code ready; run pending) | none | ~1,000 tokens |
 
 ## Results
 
-All runs scored on the same Banking77 test messages (`python scripts/compare.py`).
+All runs scored on the same 3,080 Banking77 test messages. Fine-tuning on one Kaggle T4,
+batch 16, LoRA r = 16 on all seven linear layers, loss on the answer only, 1 epoch
+(5 for the 770-message run).
 
-| Approach | Accuracy | Macro-F1 | Invalid labels | ms / message | Training |
-| --- | --- | --- | --- | --- | --- |
-| TF-IDF + logistic regression | **0.913** | **0.914** | 0% | 0.07 (CPU) | 10,003 msgs, 28 s CPU |
-| Prompted Qwen2.5-3B (Ollama, laptop RTX 3050), knn-10 | _run me_ | | | | none |
-| QLoRA Qwen2.5-1.5B, full data | _run me_ | | | | |
-| QLoRA Qwen2.5-1.5B, 10 per intent | _run me_ | | | | |
-| QLoRA Qwen2.5-0.5B, full data | _run me_ | | | | |
-| LoRA 16-bit Qwen2.5-1.5B (memory comparison) | _run me_ | | | | |
+| Approach | Training data | Accuracy | Macro-F1 | Invalid labels | Speed | Training | Peak GPU memory |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| TF-IDF + logistic regression | 10,003 | 91.3% | 0.914 | 0% | 0.07 ms/msg (CPU) | 39 s CPU | - |
+| **Qwen2.5-1.5B, LoRA (16-bit)** | 9,772 | **92.6%** | **0.927** | 0.2% | 106 ms/msg | 41 min | 12.1 GB |
+| Qwen2.5-1.5B, QLoRA (4-bit) | 9,772 | 92.2% | 0.923 | 0.2% | 111 ms/msg | 43 min | 13.7 GB |
+| Qwen2.5-0.5B, QLoRA (4-bit) | 9,772 | 92.0% | 0.921 | 0% | **45 ms/msg** | **15 min** | 8.1 GB |
+| TF-IDF + logistic regression | 770 (10 per intent) | 74.5% | 0.744 | 0% | 0.07 ms/msg | seconds | - |
+| **Qwen2.5-1.5B, QLoRA (4-bit)** | **770 (10 per intent)** | **80.9%** | **0.821** | 3.4% | 113 ms/msg | 7.6 min | 13.7 GB |
 
-For reference, the dataset paper reports fine-tuned BERT at about 93% accuracy on the full data.
+LLM speed is per message at batch 32 on the T4, including generation of the label.
+For reference, the dataset paper reports fine-tuned BERT at about 93%.
 
-### Data efficiency (baseline, mean of 3 samples)
+### What the numbers say
+
+1. **With plenty of labels, the classic model is the right choice.** Fine-tuned LLMs gain only
+   0.7-1.3 points over TF-IDF with all 10k examples, at ~650-1,500x the inference cost and a GPU.
+2. **With few labels, the LLM earns its cost.** At 10 examples per intent the fine-tuned 1.5B
+   model reaches 80.9% against 74.5% (+6.4 points). The classic model needs ~25 examples per
+   intent (84.1%) to catch up. Labelling is the expensive part of a new intent taxonomy.
+3. **The 0.5B model is nearly as good as the 1.5B** (92.0% vs 92.2%, both QLoRA) at 2.5x the speed
+   and a third of the training time: for a closed label set, a smaller model is enough.
+4. **QLoRA did not save memory here.** It used more than 16-bit LoRA (13.7 vs 12.1 GB), and was
+   slower and slightly less accurate. At 1.5B parameters the weights are small; 4-bit only pays
+   off when they dominate memory (7B and up). Measured and explained in
+   [llm-sizing](https://github.com/iamdivyasharma/llm-sizing).
+5. **Invalid labels appear with little data.** With 770 examples the model invented or misspelled
+   a label 3.4% of the time (46 close matches recovered). Constrained decoding to the label set
+   would remove these.
+
+**Where every model struggles:** the same few intents, which differ by one idea rather than by
+words: `transfer_not_received_by_recipient`, `pending_transfer`, `card_payment_not_recognised`,
+`balance_not_updated_after_bank_transfer` (per-class F1 0.72-0.80). These are the cases to route
+to a human or a larger model.
+
+### Data efficiency (TF-IDF baseline, mean of 3 samples)
 
 | Examples per intent | Training messages | Accuracy | Macro-F1 |
 | --- | --- | --- | --- |
@@ -36,18 +61,6 @@ For reference, the dataset paper reports fine-tuned BERT at about 93% accuracy o
 | 25 | 1,925 | 0.841 | 0.841 |
 | 50 | 3,826 | 0.884 | 0.884 |
 | all | 10,003 | 0.913 | 0.914 |
-
-The classic model needs thousands of labels. The question the fine-tune answers is
-how much of that gap a pretrained model closes with 10 per intent.
-
-### Where the baseline fails
-
-Its errors cluster in intents that differ by one idea, not by vocabulary:
-`verify_my_identity` vs `why_verify_identity` vs `unable_to_verify_identity`,
-`pending_top_up` vs `top_up_failed`, `virtual_card_not_working` vs
-`get_disposable_virtual_card`. Word overlap can't separate "how do I", "why must I"
-and "I can't". That is exactly where a language model should help, and the
-per-class F1 in `results/*/metrics.json` shows whether it does.
 
 ## Design decisions
 
